@@ -1,14 +1,14 @@
 from typing import TypedDict
 
-# Amazon Kendra response structures
-class KendraDocumentExcerpt(TypedDict):
-    Text: str
+# Amazon BMKB response structures
+class BMKBDocumentExcerpt(TypedDict):
+    text: str
 
-class KendraResultItem(TypedDict):
-    DocumentExcerpt: KendraDocumentExcerpt
+class BMKBResultItem(TypedDict):
+    content: BMKBDocumentExcerpt
 
-class KendraQueryResponse(TypedDict):
-    ResultItems: list[KendraResultItem]
+class BMKBQueryResponse(TypedDict):
+    retrievalResults: list[BMKBResultItem]
 
 # Bedrock Converse response structures
 class BedrockMessageContent(TypedDict):

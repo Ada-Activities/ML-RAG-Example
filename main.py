@@ -4,7 +4,7 @@ from rag.core import (
     Config,
     generate_answer,
     initialize_bedrock_client,
-    initialize_kendra_client,
+    initialize_bedrock_agent_client,
     retrieve_context,
 )
 
@@ -16,20 +16,20 @@ def main() -> None:
     config = Config.from_env()
 
     # Initialize AWS clients
-    kendra_client = initialize_kendra_client()
+    bmkb_client = initialize_bedrock_agent_client()
     bedrock_client = initialize_bedrock_client()
 
     # Bank of sample questions
     answer = "Follow the livecode directions to explore this code."
-    question = "Can I return a leather journal if I had my initials embossed on it?"
+    # question = "Can I return a leather journal if I had my initials embossed on it?"
     # question = "What paper types are best for ballpoint pens?"
     # question = "What paper types are best for glass quill pens?"
     # question = "How much wood could a woodchuck chuck if a woodchuck could chuck wood?"
     # question = "What paper could provide a pleasing mouth feel for a woodchuck to chew on while chucking wood?"
     # question = "What can I make for dinner on a budget?"
 
-    # Retrieve relevant context from Kendra index
-    # retrieved_text = retrieve_context(kendra_client, config, question)
+    # Retrieve relevant context from KB index
+    # retrieved_text = retrieve_context(bmkb_client, config, question)
 
     # Build the system prompt to include with the request to Bedrock
     # system_instructions = build_system_instructions(retrieved_text)

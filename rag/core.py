@@ -2,13 +2,16 @@ import boto3  # type: ignore
 from botocore.client import BaseClient  # type: ignore
 from botocore.exceptions import BotoCoreError, ClientError  # type: ignore
 from .config import Config
-from .type_defs import KendraQueryResponse, BedrockConverseResponse
+from .type_defs import BMKBQueryResponse, BedrockConverseResponse
 from .constants import (
-    KENDRA_SERVICE,
+    BEDROCK_AGENT_SERVICE,
     BEDROCK_SERVICE,
+    KEY_RETRIEVAL_TEXT,
+    KEY_MNG_SEARCH_CONF,
+    KEY_NUM_RESULTS,
     KEY_RESULT_ITEMS,
     KEY_DOC_EXCERPT,
-    KEY_TEXT_UPPER,
+    KEY_BMKB_TEXT,
     DEFAULT_NO_POLICIES,
     DEFAULT_NO_ANSWER,
     KEY_ROLE,
@@ -21,33 +24,38 @@ from .constants import (
     PROMPT_TEMPLATE,
 )
 
-def initialize_kendra_client() -> BaseClient:
-    """Initialize the Amazon Kendra client."""
-    return boto3.client(KENDRA_SERVICE)
+def initialize_bedrock_agent_client() -> BaseClient:
+    """Initialize the Amazon BMKB client."""
+    return boto3.client(BEDROCK_AGENT_SERVICE)
 
 def initialize_bedrock_client() -> BaseClient:
     """Initialize the Amazon Bedrock client."""
     return boto3.client(BEDROCK_SERVICE)
 
-def get_kendra_response_subset(response: KendraQueryResponse, max_length_per_result: int = 300, max_results: int = 5) -> str:
+def get_bmkb_response_subset(response: BMKBQueryResponse, max_length_per_result: int = 300, max_results: int = 5) -> str:
     items = []
     for item in response[KEY_RESULT_ITEMS][:max_results]:
-        text = item[KEY_DOC_EXCERPT][KEY_TEXT_UPPER]
+        text = item[KEY_DOC_EXCERPT][KEY_BMKB_TEXT]
         if text:
             items.append(text[:max_length_per_result])
 
     return " ".join(items) if items else DEFAULT_NO_POLICIES
 
-def retrieve_context(kendra_client: BaseClient, config: Config, user_question: str) -> str:
-    # Query Amazon Kendra for the relevant policy
+def retrieve_context(bmkb_client: BaseClient, config: Config, user_question: str) -> str:
+    # Query Amazon BMKB for the relevant policy
     try:
-        response = kendra_client.query(
-            IndexId=config.kendra_index_id,
-            QueryText=user_question
+        response = bmkb_client.retrieve(
+            knowledgeBaseId=config.bmkb_index_id,
+            retrievalQuery= {KEY_RETRIEVAL_TEXT: user_question},
+            retrievalConfiguration={
+                KEY_MNG_SEARCH_CONF: {
+                    KEY_NUM_RESULTS: 5,
+                }
+            },
         )
-        return get_kendra_response_subset(response)
+        return get_bmkb_response_subset(response)
     except (BotoCoreError, ClientError) as e:
-        print(f"Error querying Amazon Kendra: {e}")
+        print(f"Error querying Amazon BMKB: {e}")
         return DEFAULT_NO_POLICIES
 
 def build_system_instructions(context: str) -> str:

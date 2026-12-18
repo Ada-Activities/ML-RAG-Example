@@ -1,13 +1,16 @@
 from typing import Literal
 
 # AWS Service Names
-KENDRA_SERVICE = 'kendra'
+BEDROCK_AGENT_SERVICE = 'bedrock-agent-runtime'
 BEDROCK_SERVICE = 'bedrock-runtime'
 
-# Amazon Kendra Response Key Names
-KEY_RESULT_ITEMS: Literal['ResultItems'] = 'ResultItems'
-KEY_DOC_EXCERPT: Literal['DocumentExcerpt'] = 'DocumentExcerpt'
-KEY_TEXT_UPPER: Literal['Text'] = 'Text'
+# Amazon Bedrock Managed Knowledge Base Response Key Names
+KEY_RETRIEVAL_TEXT: Literal['text'] = 'text'
+KEY_MNG_SEARCH_CONF: Literal['managedSearchConfiguration'] = 'managedSearchConfiguration'
+KEY_NUM_RESULTS: Literal['numberOfResults'] = 'numberOfResults'
+KEY_RESULT_ITEMS: Literal['retrievalResults'] = 'retrievalResults'
+KEY_DOC_EXCERPT: Literal['content'] = 'content'
+KEY_BMKB_TEXT: Literal['text'] = 'text'
 
 # Fallback Responses
 DEFAULT_NO_POLICIES = "No relevant policies found."
